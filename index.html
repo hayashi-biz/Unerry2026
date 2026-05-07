@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NewBiz Project Dashboard — INFORICH</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Noto+Sans+JP:wght@400;500&display=swap');
+
+  :root {
+    --bg: #0d0f12;
+    --bg2: #13161b;
+    --bg3: #1a1e25;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.12);
+    --text: #e8eaf0;
+    --text2: #7a8090;
+    --text3: #4a5060;
+    --blue: #3b82f6;
+    --blue-bg: rgba(59,130,246,0.1);
+    --purple: #8b5cf6;
+    --purple-bg: rgba(139,92,246,0.1);
+    --green: #10b981;
+    --green-bg: rgba(16,185,129,0.1);
+    --amber: #f59e0b;
+    --amber-bg: rgba(245,158,11,0.1);
+    --red: #ef4444;
+    --red-bg: rgba(239,68,68,0.1);
+    --teal: #14b8a6;
+    --mono: 'DM Mono', monospace;
+    --sans: 'Noto Sans JP', sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 13px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  .topbar {
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .topbar-left { display: flex; align-items: center; gap: 12px; }
+  .topbar-logo {
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text2);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .topbar-sep { color: var(--text3); }
+  .topbar-title { font-size: 13px; font-weight: 500; color: var(--text); }
+  .topbar-right { display: flex; align-items: center; gap: 8px; }
+  .updated {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text3);
+  }
+  .status-pill {
+    font-size: 10px;
+    font-weight: 500;
+    font-family: var(--mono);
+    padding: 3px 10px;
+    border-radius: 2px;
+    background: var(--amber-bg);
+    color: var(--amber);
+    border: 1px solid rgba(245,158,11,0.2);
+    letter-spacing: 0.05em;
+  }
+
+  .container { max-width: 1100px; margin: 0 auto; padding: 28px 24px; }
+
+  .section-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--text3);
+    margin-bottom: 10px;
+  }
+
+  .section { margin-bottom: 28px; }
+
+  /* metrics */
+  .metric-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+  @media (max-width: 700px) { .metric-grid { grid-template-columns: repeat(2,1fr); } }
+  .metric {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 14px 16px;
+  }
+  .metric-label { font-size: 11px; color: var(--text3); margin-bottom: 6px; font-family: var(--mono); }
+  .metric-value { font-size: 20px; font-weight: 500; color: var(--text); font-family: var(--mono); }
+  .metric-value.danger { color: var(--red); }
+  .metric-sub { font-size: 10px; color: var(--text3); margin-top: 3px; }
+
+  /* project cards */
+  .proj-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 10px; }
+  @media (max-width: 700px) { .proj-grid { grid-template-columns: 1fr; } }
+
+  .proj-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .proj-head {
+    padding: 12px 16px 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .proj-title-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .proj-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .proj-name { font-size: 13px; font-weight: 500; color: var(--text); }
+  .phase-row { display: flex; gap: 4px; flex-wrap: wrap; }
+  .ph {
+    font-size: 10px;
+    font-family: var(--mono);
+    padding: 2px 8px;
+    border-radius: 2px;
+    border: 1px solid var(--border);
+    color: var(--text3);
+    background: var(--bg3);
+  }
+  .ph.done { color: var(--green); background: var(--green-bg); border-color: rgba(16,185,129,0.2); }
+  .ph.now { color: var(--blue); background: var(--blue-bg); border-color: rgba(59,130,246,0.3); }
+
+  .proj-body { padding: 12px 16px; }
+  .kpi-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
+  .kpi-label { font-size: 11px; color: var(--text3); }
+  .kpi-val { font-size: 11px; font-weight: 500; color: var(--text); font-family: var(--mono); }
+  .kpi-val.danger { color: var(--red); }
+  .progress-bar { height: 3px; background: var(--bg3); border-radius: 2px; margin: 6px 0 10px; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 2px; transition: width 1s ease; }
+  .badge-row { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 8px; }
+  .badge {
+    font-size: 10px;
+    font-family: var(--mono);
+    padding: 2px 7px;
+    border-radius: 2px;
+    font-weight: 500;
+    border: 1px solid transparent;
+  }
+  .b-ok { color: var(--green); background: var(--green-bg); border-color: rgba(16,185,129,0.2); }
+  .b-fire { color: var(--red); background: var(--red-bg); border-color: rgba(239,68,68,0.2); }
+  .b-warn { color: var(--amber); background: var(--amber-bg); border-color: rgba(245,158,11,0.2); }
+  .b-info { color: var(--blue); background: var(--blue-bg); border-color: rgba(59,130,246,0.2); }
+  .b-gray { color: var(--text2); background: var(--bg3); border-color: var(--border); }
+
+  /* task cards */
+  .task-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    margin-bottom: 8px;
+  }
+  .task-card-head {
+    padding: 8px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--bg3);
+  }
+  .task-card-title { font-size: 12px; font-weight: 500; color: var(--text2); }
+
+  .task-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--border);
+    transition: background 0.15s;
+  }
+  .task-row:last-child { border-bottom: none; }
+  .task-row:hover { background: var(--bg3); }
+  .task-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; margin-top: 5px; }
+  .task-main { flex: 1; min-width: 0; }
+  .task-title { font-size: 12px; font-weight: 500; color: var(--text); margin-bottom: 2px; }
+  .task-note { font-size: 11px; color: var(--text3); line-height: 1.5; }
+  .task-meta { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 4px; }
+  .meta-tag {
+    font-size: 10px;
+    font-family: var(--mono);
+    color: var(--text3);
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    padding: 1px 6px;
+  }
+  .owner { font-size: 10px; color: var(--text3); font-family: var(--mono); min-width: 72px; text-align: right; flex-shrink: 0; }
+
+  /* risk grid */
+  .risk-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 8px; }
+  @media (max-width: 700px) { .risk-grid { grid-template-columns: 1fr; } }
+  .risk-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-left-width: 3px;
+    border-radius: 0 8px 8px 0;
+    padding: 12px 14px;
+  }
+  .risk-card.high { border-left-color: var(--red); }
+  .risk-card.mid  { border-left-color: var(--amber); }
+  .risk-head { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; }
+  .risk-title { font-size: 12px; font-weight: 500; color: var(--text); }
+  .risk-body { font-size: 11px; color: var(--text3); line-height: 1.5; }
+
+  /* timeline */
+  .tl-wrap {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+  }
+  .tl-grid { display: grid; grid-template-columns: 72px 1fr; }
+  .tl-time {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text3);
+    padding: 6px 14px 10px 0;
+    text-align: right;
+    border-right: 1px solid var(--border2);
+    position: relative;
+  }
+  .tl-time::after {
+    content: '';
+    position: absolute;
+    right: -4px;
+    top: 10px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--border2);
+  }
+  .tl-time.hot { color: var(--red); }
+  .tl-time.hot::after { background: var(--red); }
+  .tl-content { padding: 4px 0 10px 16px; }
+  .tl-title { font-size: 12px; font-weight: 500; color: var(--text); margin-bottom: 4px; }
+  .tl-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+  .tl-tag {
+    font-size: 10px;
+    font-family: var(--mono);
+    color: var(--text3);
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    padding: 1px 6px;
+  }
+
+  /* summary */
+  .summary-box {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--red);
+    border-radius: 0 8px 8px 0;
+    padding: 14px 18px;
+    font-size: 12px;
+    color: var(--text2);
+    line-height: 1.8;
+  }
+  .summary-box strong { color: var(--text); font-weight: 500; }
+
+  /* RACI table */
+  .raci-wrap { overflow-x: auto; }
+  .raci-table { width: 100%; border-collapse: collapse; font-size: 11px; min-width: 560px; }
+  .raci-table th {
+    background: var(--bg3);
+    color: var(--text3);
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 500;
+    padding: 7px 10px;
+    border: 1px solid var(--border);
+    text-align: center;
+    white-space: nowrap;
+    letter-spacing: 0.05em;
+  }
+  .raci-table th.topic { text-align: left; }
+  .raci-table td {
+    padding: 7px 10px;
+    border: 1px solid var(--border);
+    text-align: center;
+    color: var(--text2);
+    font-family: var(--mono);
+  }
+  .raci-table td.topic { text-align: left; color: var(--text3); font-family: var(--sans); font-size: 11px; }
+  .raci-table tr:nth-child(even) td { background: rgba(255,255,255,0.02); }
+  .r { color: var(--blue); font-weight: 500; }
+  .a { color: var(--amber); }
+  .c { color: var(--teal); }
+  .i { color: var(--text3); }
+
+  /* fade in */
+  @keyframes fadeUp { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+  .section { animation: fadeUp 0.4s ease both; }
+  .section:nth-child(1){animation-delay:.05s}
+  .section:nth-child(2){animation-delay:.1s}
+  .section:nth-child(3){animation-delay:.15s}
+  .section:nth-child(4){animation-delay:.2s}
+  .section:nth-child(5){animation-delay:.25s}
+  .section:nth-child(6){animation-delay:.3s}
+  .section:nth-child(7){animation-delay:.35s}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-left">
+    <span class="topbar-logo">INFORICH</span>
+    <span class="topbar-sep">/</span>
+    <span class="topbar-title">NewBiz Project Dashboard</span>
+  </div>
+  <div class="topbar-right">
+    <span class="updated">Updated: 2026-05-07</span>
+    <span class="status-pill">要経営判断 × 3</span>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- metrics -->
+  <div class="section">
+    <div class="section-label">Key Metrics</div>
+    <div class="metric-grid">
+      <div class="metric">
+        <div class="metric-label">ビーコン対象台数</div>
+        <div class="metric-value">4.5万台</div>
+        <div class="metric-sub">5/8〜 段階ON開始</div>
+      </div>
+      <div class="metric">
+        <div class="metric-label">収益モデル</div>
+        <div class="metric-value danger">未確定</div>
+        <div class="metric-sub">単価・件数・原価 全て未試算</div>
+      </div>
+      <div class="metric">
+        <div class="metric-label">unerry契約状況</div>
+        <div class="metric-value danger">未合意</div>
+        <div class="metric-sub">無償範囲・有償条件 交渉中</div>
+      </div>
+      <div class="metric">
+        <div class="metric-label">Ph1既存収益</div>
+        <div class="metric-value">3,000万</div>
+        <div class="metric-sub">円/年（確立済）</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- project overview -->
+  <div class="section">
+    <div class="section-label">Project Overview</div>
+    <div class="proj-grid">
+
+      <div class="proj-card">
+        <div class="proj-head">
+          <div class="proj-title-row">
+            <div class="proj-dot" style="background:#3b82f6"></div>
+            <div class="proj-name">ビーコンプロジェクト</div>
+          </div>
+          <div class="phase-row">
+            <span class="ph done">Ph1 完了</span>
+            <span class="ph done">Ph2 仕込中</span>
+            <span class="ph now">Ph3 ◀ 今ここ</span>
+            <span class="ph">Ph4 検討中</span>
+            <span class="ph">Ph5 将来</span>
+          </div>
+        </div>
+        <div class="proj-body">
+          <div class="kpi-row"><span class="kpi-label">ロールアウト進捗</span><span class="kpi-val">0 / 45,000台</span></div>
+          <div class="progress-bar"><div class="progress-fill" style="width:2%;background:#3b82f6"></div></div>
+          <div class="kpi-row"><span class="kpi-label">通知対象法人</span><span class="kpi-val">5,900法人（90%カバー）</span></div>
+          <div class="kpi-row"><span class="kpi-label">スケジュール</span><span class="kpi-val">5/8〜 2か月で完了</span></div>
+          <div class="kpi-row"><span class="kpi-label">個別契約先（第2陣）</span><span class="kpi-val">+3か月後</span></div>
+          <div class="badge-row">
+            <span class="badge b-ok">技術準備完了</span>
+            <span class="badge b-ok">法務整理済</span>
+            <span class="badge b-fire">収益モデル未確定</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="proj-card">
+        <div class="proj-head">
+          <div class="proj-title-row">
+            <div class="proj-dot" style="background:#8b5cf6"></div>
+            <div class="proj-name">unerryパートナーシップ</div>
+          </div>
+          <div class="phase-row">
+            <span class="ph now">条件交渉フェーズ</span>
+            <span class="ph">代替案検討並行</span>
+          </div>
+        </div>
+        <div class="proj-body">
+          <div class="kpi-row"><span class="kpi-label">交渉進捗</span><span class="kpi-val danger">未着手</span></div>
+          <div class="progress-bar"><div class="progress-fill" style="width:5%;background:#8b5cf6"></div></div>
+          <div class="kpi-row"><span class="kpi-label">連携アプリ数</span><span class="kpi-val">約200アプリ</span></div>
+          <div class="kpi-row"><span class="kpi-label">代替案</span><span class="kpi-val">楽天ビーコン / 自社開発</span></div>
+          <div class="kpi-row"><span class="kpi-label">交渉DeadLine</span><span class="kpi-val">5〜6月 Fix必須</span></div>
+          <div class="badge-row">
+            <span class="badge b-fire">主体性・収益化力に懸念</span>
+            <span class="badge b-warn">ボトムライン未合意</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- tasks critical -->
+  <div class="section">
+    <div class="section-label">Critical Tasks</div>
+
+    <div class="task-card">
+      <div class="task-card-head">
+        <span class="badge b-fire">要経営判断</span>
+        <span class="task-card-title">意思決定が必要な事項</span>
+      </div>
+      <div class="task-row">
+        <div class="task-dot" style="background:#3b82f6;margin-top:5px"></div>
+        <div class="task-main">
+          <div class="task-title">収益モデル表の作成・経営承認</div>
+          <div class="task-note">単価・件数・広告売上増分・原価。経営会議の根拠資料として最優先。</div>
+          <div class="task-meta"><span class="meta-tag">NewBiz</span><span class="meta-tag">MediaSales</span><span class="meta-tag">今週中</span></div>
+        </div>
+        <div class="owner">NewBiz</div>
+      </div>
+      <div class="task-row">
+        <div class="task-dot" style="background:#8b5cf6;margin-top:5px"></div>
+        <div class="task-main">
+          <div class="task-title">unerryへの最低合意ライン・社内決定</div>
+          <div class="task-note">交渉前に「この条件なら合意しない」ボトムラインを経営で先に決める。</div>
+          <div class="task-meta"><span class="meta-tag">NewBiz</span><span class="meta-tag">経営</span><span class="meta-tag">今週中</span></div>
+        </div>
+        <div class="owner">NewBiz / 滝川氏</div>
+      </div>
+      <div class="task-row">
+        <div class="task-dot" style="background:#8b5cf6;margin-top:5px"></div>
+        <div class="task-main">
+          <div class="task-title">Ph4自社ビーコン開発の意思決定タイミング提示</div>
+          <div class="task-note">経営会議で「いつ判断するか」を示す。中期本命として位置づけ。</div>
+          <div class="task-meta"><span class="meta-tag">NewBiz</span><span class="meta-tag">開発</span><span class="meta-tag">6月経営会議</span></div>
+        </div>
+        <div class="owner">NewBiz</div>
+      </div>
+    </div>
+
+    <div class="task-card">
+      <div class="task-card-head">
+        <span class="badge b-warn">優先</span>
+        <span class="task-card-title">部署間調整が必要な事項</span>
+      </div>
+      <div class="task-row">
+        <div class="task-dot" style="background:#3b82f6;margin-top:5px"></div>
+        <div class="task-main">
+          <div class="task-title">設置先通知文・除外先リスト確定</div>
+          <div class="task-note">5/8送付前に営業側が炎上リスクのある表現を事前確認。</div>
+          <div class="task-meta"><span class="meta-tag">設置営業</span><span class="meta-tag">法務</span><span class="meta-tag">5/8前</span></div>
+        </div>
+        <div class="owner">設置営業</div>
+      </div>
+      <div class="task-row">
+        <div class="task-dot" style="background:#8b5cf6;margin-top:5px"></div>
+        <div class="task-main">
+          <div class="task-title">unerry工数対比・収益実績の定量化</div>
+          <div class="task-note">「利益が出ていない」を数字で示す。交渉の起点となる資料。</div>
+          <div class="task-meta"><span class="meta-tag">NewBiz</span><span class="meta-tag">財務</span><span class="meta-tag">滝川氏協議前</span></div>
+        </div>
+        <div class="owner">NewBiz</div>
+      </div>
+      <div class="task-row">
+        <div class="task-dot" style="background:#14b8a6;margin-top:5px"></div>
+        <div class="task-main">
+          <div class="task-title">MediaSalesとの広告商品・単価設計</div>
+          <div class="task-note">ビーコンデータを「何に・いくらで売るか」の初期設計。収益化の両輪。</div>
+          <div class="task-meta"><span class="meta-tag">NewBiz</span><span class="meta-tag">MediaSales</span><span class="meta-tag">5月中</span></div>
+        </div>
+        <div class="owner">NewBiz / MediaSales</div>
+      </div>
+      <div class="task-row">
+        <div class="task-dot" style="background:#8b5cf6;margin-top:5px"></div>
+        <div class="task-main">
+          <div class="task-title">楽天ビーコン概要調査・交渉カード化</div>
+          <div class="task-note">代替案として打診し、unerry側への交渉圧力に活用する。</div>
+          <div class="task-meta"><span class="meta-tag">NewBiz</span><span class="meta-tag">5月中</span></div>
+        </div>
+        <div class="owner">NewBiz</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RACI -->
+  <div class="section">
+    <div class="section-label">RACI Matrix — R:主担当 / A:承認 / C:相談 / I:情報共有</div>
+    <div class="raci-wrap">
+      <table class="raci-table">
+        <thead>
+          <tr>
+            <th class="topic">調整論点</th>
+            <th>NewBiz</th>
+            <th>設置営業</th>
+            <th>開発</th>
+            <th>法務</th>
+            <th>CS/Ops</th>
+            <th>MediaSales</th>
+            <th>経営</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td class="topic">収益モデル設計・経営承認</td><td class="r">R</td><td class="i">I</td><td class="i">I</td><td class="i">I</td><td class="i">I</td><td class="c">C</td><td class="a">A</td></tr>
+          <tr><td class="topic">unerry条件交渉</td><td class="r">R</td><td class="i">I</td><td class="c">C</td><td class="r">R</td><td class="i">I</td><td class="i">I</td><td class="a">A</td></tr>
+          <tr><td class="topic">設置先通知・オプトアウト運用</td><td class="c">C</td><td class="r">R</td><td class="c">C</td><td class="r">R</td><td class="r">R</td><td class="i">I</td><td class="i">I</td></tr>
+          <tr><td class="topic">CMS段階ON・システム負荷</td><td class="c">C</td><td class="i">I</td><td class="r">R</td><td class="i">I</td><td class="c">C</td><td class="i">I</td><td class="i">I</td></tr>
+          <tr><td class="topic">広告商品化・単価設定</td><td class="r">R</td><td class="i">I</td><td class="i">I</td><td class="c">C</td><td class="i">I</td><td class="r">R</td><td class="a">A</td></tr>
+          <tr><td class="topic">規制業種（たばこ等）営業</td><td class="c">C</td><td class="i">I</td><td class="i">I</td><td class="r">R</td><td class="i">I</td><td class="r">R</td><td class="a">A</td></tr>
+          <tr><td class="topic">炎上・PR対応フロー</td><td class="c">C</td><td class="c">C</td><td class="i">I</td><td class="c">C</td><td class="r">R</td><td class="i">I</td><td class="a">A</td></tr>
+          <tr><td class="topic">自社ビーコン開発（Ph4）判断</td><td class="r">R</td><td class="i">I</td><td class="c">C</td><td class="i">I</td><td class="i">I</td><td class="i">I</td><td class="a">A</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- risks -->
+  <div class="section">
+    <div class="section-label">Risk Register</div>
+    <div class="risk-grid">
+      <div class="risk-card high">
+        <div class="risk-head"><span class="badge b-fire">高</span><span class="risk-title">unerry不利条件の固定化</span></div>
+        <div class="risk-body">収益モデル未確定のままビーコンONが既成事実化。交渉レバレッジが日々低下中。5月中のFix必須。</div>
+      </div>
+      <div class="risk-card high">
+        <div class="risk-head"><span class="badge b-fire">高</span><span class="risk-title">データは流れるが収益ゼロ</span></div>
+        <div class="risk-body">unerry主体性欠如 + 商品設計未完 の状態では4.5万台ONしても売上につながらない。</div>
+      </div>
+      <div class="risk-card mid">
+        <div class="risk-head"><span class="badge b-warn">中</span><span class="risk-title">設置先炎上・本業への波及</span></div>
+        <div class="risk-body">「位置情報を勝手に取っている」誤解による本部クレーム。設置基盤への悪影響が最大のダウンサイド。</div>
+      </div>
+      <div class="risk-card mid">
+        <div class="risk-head"><span class="badge b-warn">中</span><span class="risk-title">スケール時のシステム負荷</span></div>
+        <div class="risk-body">2,000件実績あり。4.5万台拡大時の負荷・CMS突合精度・返却筐体管理が未検証。</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- timeline -->
+  <div class="section">
+    <div class="section-label">Timeline</div>
+    <div class="tl-wrap">
+      <div class="tl-grid">
+        <div class="tl-time hot">今週</div>
+        <div class="tl-content">
+          <div class="tl-title">収益モデル初稿 ／ unerryボトムライン社内合意 ／ 重要設置先リスト</div>
+          <div class="tl-tags"><span class="tl-tag">NewBiz</span><span class="tl-tag">設置営業</span><span class="tl-tag">経営</span></div>
+        </div>
+        <div class="tl-time hot">5/8〜</div>
+        <div class="tl-content">
+          <div class="tl-title">設置先通知送付 ／ CMS段階ON開始（第1陣）</div>
+          <div class="tl-tags"><span class="tl-tag">設置営業</span><span class="tl-tag">開発</span><span class="tl-tag">CS</span></div>
+        </div>
+        <div class="tl-time">5月中</div>
+        <div class="tl-content">
+          <div class="tl-title">滝川氏協議 ／ unerryへ最低条件提示 ／ 楽天ビーコン打診 ／ 広告商品設計</div>
+          <div class="tl-tags"><span class="tl-tag">NewBiz</span><span class="tl-tag">滝川氏</span><span class="tl-tag">MediaSales</span><span class="tl-tag">法務</span></div>
+        </div>
+        <div class="tl-time">6月末</div>
+        <div class="tl-content">
+          <div class="tl-title">4.5万台ロールアウト完了 ／ 経営会議再報告（方針・Ph4判断）</div>
+          <div class="tl-tags"><span class="tl-tag">開発</span><span class="tl-tag">NewBiz</span><span class="tl-tag">経営</span></div>
+        </div>
+        <div class="tl-time">8月〜</div>
+        <div class="tl-content">
+          <div class="tl-title">広告主初回提案開始 ／ 個別契約先（第2陣）対応</div>
+          <div class="tl-tags"><span class="tl-tag">MediaSales</span><span class="tl-tag">設置営業</span></div>
+        </div>
+        <div class="tl-time">年内</div>
+        <div class="tl-content">
+          <div class="tl-title">Ph4自社ビーコン開発 意思決定</div>
+          <div class="tl-tags"><span class="tl-tag">経営</span><span class="tl-tag">開発</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- summary -->
+  <div class="section">
+    <div class="section-label">Summary</div>
+    <div class="summary-box">
+      <strong>クリティカルパスは「今週中の収益モデル初稿 × unerryボトムライン社内合意」の2点。</strong><br>
+      技術・法務・オペレーション側は動ける状態にある。5/8のビーコンON開始は予定通り進めながら、収益化の柱となる「収益モデル × unerry条件 × MediaSales商品設計」の3点を5月中に固めることが全体の成否を決める。unerryに対しては楽天ビーコン・自社開発を交渉カードとして準備しながら、最低条件を提示して5〜6月にFixさせることが最重要アクション。
+    </div>
+  </div>
+
+</div>
+
+</body>
+</html>
